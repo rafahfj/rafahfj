@@ -1,49 +1,144 @@
+# Laundryku Backend API
 
-###
+Backend REST API untuk aplikasi Laundryku - Sistem SaaS kasir laundry dengan subscription berbasis Google Play Billing.
 
-<h3 align="left">Hellooo! My name is Rafah and I am a Software Engineer</h3>
+## Tech Stack
 
-###
+- **Language**: Go 1.22+
+- **Framework**: Gin
+- **Database**: PostgreSQL 15+
+- **Authentication**: JWT (RS256)
+- **Architecture**: Clean Architecture
 
-<div align="left">
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" height="40" alt="javascript logo"  />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" height="40" alt="typescript logo"  />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" height="40" alt="react logo"  />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg" height="40" alt="nextjs logo"  />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" height="40" alt="python logo"  />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg" height="40" alt="fastapi logo"  />
-  <img width="12" />
-  <img src="https://cdn.simpleicons.org/tailwindcss/06B6D4" height="40" alt="tailwindcss logo"  />
-</div>
+## Features
 
-###
+- ✅ User authentication (register, login, refresh token)
+- ✅ Multi-tenant support
+- ✅ Subscription management (FREE & PRO plans)
+- ✅ Google Play Billing integration
+- ✅ Usage tracking & limits
+- ✅ Public order tracking
+- ✅ Rate limiting
+- ✅ Subscription guard middleware
 
-<div align="left">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs?username=rafahfj&locale=en&hide_title=false&layout=compact&card_width=320&langs_count=5&theme=dracula&hide_border=false&order=2" height="150" alt="languages graph"  />
-</div>
+## Quick Start
 
-###
+### Prerequisites
 
-<div align="left">
-  <a href="https://www.linkedin.com/in/rafahfj" target="_blank">
-    <img src="https://raw.githubusercontent.com/maurodesouza/profile-readme-generator/master/src/assets/icons/social/linkedin/default.svg" width="52" height="40" alt="linkedin logo"  />
-  </a>
-  <a href="https://instagram.com/raf_ahfj" target="_blank">
-    <img src="https://raw.githubusercontent.com/maurodesouza/profile-readme-generator/master/src/assets/icons/social/instagram/default.svg" width="52" height="40" alt="instagram logo"  />
-  </a>
-  <a href="https://wa.me/628881146065" target="_blank">
-    <img src="https://raw.githubusercontent.com/maurodesouza/profile-readme-generator/master/src/assets/icons/social/whatsapp/default.svg" width="52" height="40" alt="whatsapp logo"  />
-  </a>
-</div>
-<div align="right">
-  <img src="https://visitor-badge.laobi.icu/badge?page_id=rafahfj.rafahfj&"  />
-</div>
+- Go 1.22 or higher
+- PostgreSQL 15 or higher
+- Docker & Docker Compose (optional)
 
-###
+### Setup
 
+1. Clone the repository
+2. Run setup script:
 
+```bash
+chmod +x scripts/setup.sh
+./scripts/setup.sh
+```
+
+Or manually:
+
+```bash
+# Copy environment file
+cp .env.example .env
+
+# Generate JWT keys
+make gen-keys
+
+# Start PostgreSQL
+docker-compose up -d postgres
+
+# Run migrations
+make migrate-up
+
+# Install dependencies
+go mod download
+```
+
+### Run
+
+```bash
+# Development
+make run
+
+# With Docker
+docker-compose up -d
+```
+
+## API Endpoints
+
+### Authentication
+- `POST /v1/auth/register` - Register new user (owner)
+- `POST /v1/auth/login` - Login
+- `POST /v1/auth/refresh` - Refresh access token
+- `POST /v1/auth/logout` - Logout
+
+### Subscription
+- `GET /v1/subscription/plans` - Get available plans (public)
+- `GET /v1/subscription/status` - Get subscription status (auth)
+- `POST /v1/subscription/verify` - Verify Google Play purchase (auth)
+- `GET /v1/subscription/usage` - Get usage statistics (auth)
+
+### Public
+- `GET /v1/public/orders/track?code=xxx&phone=xxx` - Track order
+- `GET /v1/public/tenants/by-code?code=xxx` - Get tenant by tracking code
+
+### Protected Endpoints
+- `POST /v1/orders` - Create order (with order limit check)
+- `POST /v1/employees` - Add employee (PRO only)
+- `POST /v1/reports/export` - Export report (with export limit check)
+- `PUT /v1/settings/logo` - Update logo (PRO only)
+- `PUT /v1/settings/qris` - Update QRIS (PRO only)
+
+## Database Migrations
+
+Migrations are located in `migrations/` directory and run automatically on setup.
+
+Manual migration:
+```bash
+make migrate-up
+```
+
+## Development
+
+```bash
+# Run tests
+make test
+
+# Build binary
+make build
+
+# Clean build artifacts
+make clean
+
+# View logs
+make docker-logs
+```
+
+## Project Structure
+
+```
+laundryku-backend/
+├── cmd/
+│   └── server/          # Application entry point
+├── internal/
+│   ├── domain/          # Business entities & interfaces
+│   ├── usecase/         # Business logic
+│   ├── repository/      # Data access implementations
+│   ├── delivery/        # HTTP handlers & middleware
+│   └── infrastructure/  # Config, database, external services
+├── pkg/                 # Shared packages (JWT, response)
+├── migrations/          # Database migrations
+└── scripts/             # Setup & utility scripts
+```
+
+## Environment Variables
+
+See `.env.example` for all available configuration options.
+
+## License
+
+Proprietary - All rights reserved
